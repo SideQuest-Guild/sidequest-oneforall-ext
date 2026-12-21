@@ -10,4 +10,4 @@ Install OneForAll separately for the gear lists and Plugins tab. Extract `SideQu
 
 ## Development
 
-Run `for test in tests/*_test.lua; do luajit "$test" || exit 1; done` in the repository root. The Release workflow builds a test archive when started manually. Pushing a `v` version tag publishes the tested ZIP to CurseForge and GitHub Releases.
+Run `for test in tests/*_test.lua; do luajit "$test" || exit 1; done` in the repository root. Pushing a tag such as `v1.1.0` publishes the tested ZIP to CurseForge and GitHub Releases. Start the Release workflow with no input for a test archive. If a tag push never triggered a run, enter that tag to publish it. If only GitHub publication failed, rerun the failed job instead of uploading to CurseForge again.

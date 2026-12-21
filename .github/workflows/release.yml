@@ -1,16 +1,22 @@
 name: Release
 
-# Push a version tag to publish. Manual runs only build and attest the artifact.
+# Push a version tag to publish. Supply an existing tag to recover a missed
+# push event. A manual run with no tag only builds and attests the artifact.
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Unpublished v* tag to release (blank for a dry run)"
+        required: false
+        type: string
 
 permissions: {}
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -22,8 +28,19 @@ jobs:
       id-token: write # Sigstore certificate for the attestation
       attestations: write
     steps:
+      - name: Validate the release tag
+        if: github.event_name == 'push' || inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected vMAJOR.MINOR.PATCH" >&2
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           fetch-depth: 0 # git-cliff and the packager read every tag
           persist-credentials: false
 
@@ -85,20 +102,35 @@ jobs:
 
   curseforge:
     name: Publish to CurseForge
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || inputs.tag != ''
     needs: build
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      contents: read
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release
+
+      - name: Refuse to upload a published version twice
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -eo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name' > tags.txt
+          if grep -Fxq "$TAG" tags.txt; then
+            echo "A release already exists for $TAG" >&2
+            exit 1
+          fi
+          test -s ".release/OneForAllExtensions-$TAG.zip"
 
       # The packager discards the upload response. Keep the file ID as a receipt
       # so a missing credential or a skipped upload can never look successful.
       - name: Upload verified archive and record file ID
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           : "${CF_API_TOKEN:?Set the CF_API_KEY secret}"
@@ -113,7 +145,7 @@ jobs:
               (.name | split(".") | map(tonumber) | .[0]*10000 + .[1]*100 + .[2]) as $build |
               select($builds | index($build)) | .id] |
             select(length == ($builds | length))' <<< "$versions")
-          jq -n --arg tag "$GITHUB_REF_NAME" --argjson ids "$ids" --rawfile notes CHANGELOG.md \
+          jq -n --arg tag "$TAG" --argjson ids "$ids" --rawfile notes CHANGELOG.md \
             '{displayName: ("OneForAll Extensions " + $tag), gameVersions: $ids, releaseType: "release", changelog: $notes, changelogType: "markdown"}' > metadata.json
           file=$(curl -fsS -H "X-Api-Token: $CF_API_TOKEN" -F 'metadata=<metadata.json' \
             -F "file=@${archive[0]}" "$api/projects/1892640/upload-file" | jq -er '.id | select(. > 0)')
@@ -136,7 +168,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           (cd .release && sha256sum -c SHA256SUMS.txt)
           gh release create "$TAG" --draft --verify-tag --title "OneForAll Extensions $TAG" \
