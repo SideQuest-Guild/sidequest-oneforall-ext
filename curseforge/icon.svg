@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+  <title>Expedition: a compass suspended in a dungeon gate</title>
+  <defs>
+    <linearGradient id="brass" x2="0.2" y2="1">
+      <stop stop-color="#fff3b6"/><stop offset=".24" stop-color="#ffc95d"/><stop offset=".55" stop-color="#a96220"/><stop offset=".8" stop-color="#f6b646"/><stop offset="1" stop-color="#77401d"/>
+    </linearGradient>
+    <radialGradient id="sky" cy=".37" r=".72">
+      <stop stop-color="#573692"/><stop offset=".63" stop-color="#241943"/><stop offset="1" stop-color="#0c091c"/>
+    </radialGradient>
+    <linearGradient id="stone" x2=".24" y2="1">
+      <stop stop-color="#d3baff"/><stop offset=".25" stop-color="#9075d5"/><stop offset=".7" stop-color="#544087"/><stop offset="1" stop-color="#312355"/>
+    </linearGradient>
+    <radialGradient id="gate" cy=".7" r=".72">
+      <stop stop-color="#f6d8ff"/><stop offset=".18" stop-color="#b679ff"/><stop offset=".46" stop-color="#6f3ada"/><stop offset=".76" stop-color="#32186d"/><stop offset="1" stop-color="#150f35"/>
+    </radialGradient>
+    <linearGradient id="steps">
+      <stop stop-color="#382760"/><stop offset=".5" stop-color="#c099ff"/><stop offset="1" stop-color="#382760"/>
+    </linearGradient>
+    <linearGradient id="needle" x2=".15" y2="1">
+      <stop stop-color="#fffea7"/><stop offset=".48" stop-color="#ffbb3b"/><stop offset="1" stop-color="#c05a15"/>
+    </linearGradient>
+    <g id="arch">
+      <path fill="url(#stone)" stroke="#160e31" stroke-width="8" d="M65 398V247Q65 112 256 47V399Z"/>
+      <path fill="#33225b" d="M102 392V248Q102 136 256 81V392Z"/>
+      <path d="M65 240H112M77 184L119 197M109 135L145 161M163 91L185 130M67 316H106" fill="none" stroke="#25163e" stroke-width="8"/>
+      <path d="M70 248V234Q76 118 256 53" fill="none" stroke="#ded0ff" stroke-width="5"/>
+      <path d="M48 234H129L120 260H57Z M53 368H124L135 400H42Z" fill="url(#brass)" stroke="#211331" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M80 274V349" stroke="#ab82f4" stroke-width="6"/>
+    </g>
+    <g id="spark" fill="#fff3c6"><path d="M0 -18L4 -4L15 0L4 4L0 18L-4 4L-15 0L-4 -4Z"/></g>
+  </defs>
+  <rect width="512" height="512" rx="63" fill="#120e21"/>
+  <rect x="12" y="12" width="488" height="488" rx="52" stroke="url(#brass)" stroke-width="16" fill="url(#sky)"/>
+  <rect x="29" y="29" width="454" height="454" rx="38" fill="none" stroke="#73549d" stroke-width="3"/>
+  <use xlink:href="#arch"/><use xlink:href="#arch" transform="translate(512 0) scale(-1 1)"/>
+  <path d="M121 389V243Q121 151 256 96Q391 151 391 243V389Z" fill="url(#gate)" stroke="#c29aff" stroke-width="8"/>
+  <path d="M132 383V244Q132 161 256 108Q380 161 380 244V383" fill="none" stroke="#7c51ec" stroke-width="6"/>
+  <path d="M210 59L256 37L302 59L286 104L256 121L226 104Z" fill="url(#brass)" stroke="#211334" stroke-width="8"/>
+  <path d="M230 66L256 52L282 66L256 100Z" fill="#ffec98"/><path d="M256 52L282 66L256 100Z" fill="#d3801c"/>
+  <path d="M117 385H395L486 461Q477 489 435 489H77Q35 489 26 461Z" fill="#17112f"/>
+  <path d="M123 379H389L409 394H103Z M95 406H417L446 424H66Z M66 440H446L478 461H34Z" fill="url(#steps)"/>
+  <path d="M211 379H301L317 394H195Z M188 406H324L348 424H164Z M151 440H361L390 461H122Z" fill="#ead1ff" opacity=".44"/>
+  <use xlink:href="#spark" x="78" y="81"/><use xlink:href="#spark" x="434" y="81"/>
+  <g transform="translate(256 252) rotate(28)">
+    <circle r="105" stroke="#281238" stroke-width="28" fill="#27124c" fill-opacity=".58"/>
+    <circle r="105" stroke="url(#brass)" stroke-width="14" fill="none"/>
+    <path d="M0 -177L45 -42L138 0L45 42L0 177L-45 42L-138 0L-45 -42Z" fill="#fff6bd" stroke="#1d102c" stroke-width="17" stroke-linejoin="round"/>
+    <path d="M0 -177L45 -42L138 0H0Z M0 177L-45 42L-138 0H0Z" fill="url(#needle)"/>
+    <path d="M0 0L45 -42L138 0Z M0 0L-45 42L-138 0Z" fill="#f4a72c"/>
+    <path d="M0 0L45 42L0 177Z M0 0L-45 -42L0 -177Z" fill="#fffcd7"/>
+    <path d="M0 0L138 0L45 42Z M0 0L-138 0L-45 -42Z" fill="#ffe481"/>
+    <circle r="44" fill="url(#brass)" stroke="#412041" stroke-width="8"/>
+    <circle r="29" fill="#112243"/>
+    <path d="M0 -25L24 0L0 25L-24 0Z" fill="#21d4d8"/><path d="M0 -25L0 4L-24 0Z" fill="#d9fff9"/><path d="M0 4L24 0L0 25Z" fill="#0583a8"/>
+  </g>
+  <use xlink:href="#spark" x="167" y="159"/><use xlink:href="#spark" x="342" y="353"/>
+</svg>
