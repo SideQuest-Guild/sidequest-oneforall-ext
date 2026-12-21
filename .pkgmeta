@@ -1,0 +1,17 @@
+package-as: SideQuestRuns
+
+move-folders:
+  SideQuestRuns/SideQuestClasses: SideQuestClasses
+  SideQuestRuns/SideQuestRuns: SideQuestRuns
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - .github
+  - .pkgmeta
+  - cliff.toml
+  - tests
+  - curseforge
+  - README.md

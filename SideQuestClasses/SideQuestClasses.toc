@@ -1,0 +1,17 @@
+## Interface: 16001, 16002
+## AllowLoadGameType: forever
+## Title: OneForAll Extensions: Class Browser
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## X-License: MIT
+## X-Website: https://github.com/SideQuest-Guild/sidequest-oneforall-ext
+## Notes: Browse OneForAll gear lists and dungeon drops. /sqclasses, /sqloot brd
+## Author: SideQuest
+## Version: @project-version@
+## X-Curse-Project-ID: 1892640
+## Dependencies: OneForAll
+## OptionalDeps: SideQuestPlane
+## Category: OneForAll
+## Group: OneForAll
+
+Loot.lua
+Browser.lua

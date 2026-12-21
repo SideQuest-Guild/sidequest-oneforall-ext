@@ -1,0 +1,21 @@
+## Interface: 16001, 16002
+## AllowLoadGameType: forever
+## Title: OneForAll Extensions: Run Stats
+## Notes: Dungeon history, boss and loot records, routes, reputation and gold. /sqruns
+## IconTexture: Interface\Icons\INV_Misc_PocketWatch_01
+## X-License: MIT
+## X-Website: https://github.com/SideQuest-Guild/sidequest-oneforall-ext
+## Author: SideQuest
+## Version: @project-version@
+## X-Curse-Project-ID: 1892640
+## SavedVariablesPerCharacter: SideQuestRunsDB
+## OptionalDeps: OneForAll, ForeverDungeonJournal, Polestar, SideQuestPace, SideQuestPlane
+## Category: OneForAll
+## Group: OneForAll
+
+Archive.lua
+Sources.lua
+Records.lua
+Tracker.lua
+Charts.lua
+Browser.lua

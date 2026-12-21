@@ -1,0 +1,144 @@
+name: Release
+
+# Push a version tag to publish. Manual runs only build and attest the artifact.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Test, package and attest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Sigstore certificate for the attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # git-cliff and the packager read every tag
+          persist-credentials: false
+
+      - name: Test both plugins
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q luajit
+          for test in tests/*_test.lua; do luajit "$test"; done
+      - name: Write release notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+        env:
+          OUTPUT: CHANGELOG.md
+
+      - name: Build both addon folders without uploading
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: "-d -n OneForAllExtensions-{project-version}"
+          pandoc: "false"
+
+      - name: Find the zip
+        id: zip
+        run: |
+          shopt -s nullglob
+          zips=(.release/*.zip)
+          if [ "${#zips[@]}" -ne 1 ]; then
+            echo "expected one zip in .release/, found ${#zips[@]}" >&2
+            exit 1
+          fi
+          unzip -q "${zips[0]}" -d "$RUNNER_TEMP/addons"
+          for addon in SideQuestClasses SideQuestRuns; do
+            toc="$RUNNER_TEMP/addons/$addon/$addon.toc"
+            grep -q '^## X-Curse-Project-ID: 1892640' "$toc"
+            while read -r file; do test -s "$RUNNER_TEMP/addons/$addon/$file"; done < <(tr -d '\r' < "$toc" | grep '\.lua$')
+          done
+          if unzip -Z1 "${zips[0]}" | grep -Ev '^SideQuest(Classes|Runs)/'; then exit 1; fi
+          echo "path=${zips[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Write checksums
+        working-directory: .release
+        run: sha256sum ./*.zip > SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.zip.outputs.path }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            ${{ steps.zip.outputs.path }}
+            .release/SHA256SUMS.txt
+            CHANGELOG.md
+          if-no-files-found: error
+          include-hidden-files: true # .release/ starts with a dot
+
+  curseforge:
+    name: Publish to CurseForge
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      # The packager discards the upload response. Keep the file ID as a receipt
+      # so a missing credential or a skipped upload can never look successful.
+      - name: Upload verified archive and record file ID
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+        run: |
+          set -euo pipefail
+          : "${CF_API_TOKEN:?Set the CF_API_KEY secret}"
+          (cd .release && sha256sum -c SHA256SUMS.txt)
+          api=https://wow.curseforge.com/api
+          archive=(.release/*.zip)
+          versions=$(curl -fsS -H "X-Api-Token: $CF_API_TOKEN" "$api/game/wow/versions")
+          interfaces=$(unzip -p "${archive[0]}" SideQuestRuns/SideQuestRuns.toc | sed -n 's/^## Interface: //p' | tr -d '\r ')
+          ids=$(jq -ce --arg interfaces "$interfaces" '
+            ($interfaces | split(",") | map(tonumber)) as $builds |
+            [.[] | select(.gameVersionTypeID == 88568) |
+              (.name | split(".") | map(tonumber) | .[0]*10000 + .[1]*100 + .[2]) as $build |
+              select($builds | index($build)) | .id] |
+            select(length == ($builds | length))' <<< "$versions")
+          jq -n --arg tag "$GITHUB_REF_NAME" --argjson ids "$ids" --rawfile notes CHANGELOG.md \
+            '{displayName: ("OneForAll Extensions " + $tag), gameVersions: $ids, releaseType: "release", changelog: $notes, changelogType: "markdown"}' > metadata.json
+          file=$(curl -fsS -H "X-Api-Token: $CF_API_TOKEN" -F 'metadata=<metadata.json' \
+            -F "file=@${archive[0]}" "$api/projects/1892640/upload-file" | jq -er '.id | select(. > 0)')
+          echo "CurseForge project 1892640: file $file" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  github-release:
+    name: GitHub release
+    needs: curseforge
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      # Immutable releases lock a release's assets and tag once it is published, so the release is drafted with every
+      # asset attached and published in a separate step.
+      - name: Draft and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd .release && sha256sum -c SHA256SUMS.txt)
+          gh release create "$TAG" --draft --verify-tag --title "OneForAll Extensions $TAG" \
+            --notes-file CHANGELOG.md .release/*.zip .release/SHA256SUMS.txt
+          gh release edit "$TAG" --draft=false

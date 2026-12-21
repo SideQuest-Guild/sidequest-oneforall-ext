@@ -1,8 +1,8 @@
-# Expedition: OneForAll Extensions
+# OneForAll Extensions
 
 Heading into Blackrock Depths? Type `/sqloot brd` to see which drops to watch for. Check your own gear or switch to a friend's class and spec, even if you've never played that class.
 
-Expedition adds **Class Browser** and **Run Stats** to the **Plugins** tab in OneForAll for World of Warcraft: Forever. You can enable either one in the AddOns menu. You don't need a SideQuest guild membership.
+Open **OneForAll > Plugins** in World of Warcraft: Forever to find **Class Browser** and **Run Stats**. You can enable either one in the AddOns menu. You don't need a SideQuest guild membership.
 
 ## Class Browser
 
@@ -20,7 +20,7 @@ Farming Scholomance? Filter for jump runs and correct any route the addon guesse
 
 ## Getting started
 
-Install OneForAll separately and restart WoW. Open **OneForAll > Plugins** or use these commands:
+Install OneForAll separately and restart WoW. Use these commands to jump straight to a view:
 
 - `/sqclasses mage` opens the mage gear lists.
 - `/sqloot` opens the dungeon and raid picker.
