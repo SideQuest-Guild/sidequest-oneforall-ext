@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 0 # git-cliff and the packager read every tag
           persist-credentials: false
 
-      - name: Test both plugins
+      - name: Test the plugins
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q luajit
@@ -57,7 +57,7 @@ jobs:
         env:
           OUTPUT: CHANGELOG.md
 
-      - name: Build both addon folders without uploading
+      - name: Build the addon folders without uploading
         uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
         with:
           args: "-d -n OneForAllExtensions-{project-version}"
@@ -73,12 +73,12 @@ jobs:
             exit 1
           fi
           unzip -q "${zips[0]}" -d "$RUNNER_TEMP/addons"
-          for addon in SideQuestClasses SideQuestRuns; do
+          for addon in SideQuestClasses SideQuestCosts SideQuestRuns; do
             toc="$RUNNER_TEMP/addons/$addon/$addon.toc"
             grep -q '^## X-Curse-Project-ID: 1892640' "$toc"
             while read -r file; do test -s "$RUNNER_TEMP/addons/$addon/$file"; done < <(tr -d '\r' < "$toc" | grep '\.lua$')
           done
-          if unzip -Z1 "${zips[0]}" | grep -Ev '^SideQuest(Classes|Runs)/'; then exit 1; fi
+          if unzip -Z1 "${zips[0]}" | grep -Ev '^SideQuest(Classes|Costs|Runs)/'; then exit 1; fi
           echo "path=${zips[0]}" >> "$GITHUB_OUTPUT"
 
       - name: Write checksums

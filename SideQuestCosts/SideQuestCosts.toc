@@ -1,0 +1,16 @@
+## Interface: 16001, 16002
+## AllowLoadGameType: forever
+## Title: OneForAll Extensions: Upgrade Costs
+## IconTexture: Interface\Icons\INV_Misc_Coin_01
+## X-License: MIT
+## X-Website: https://github.com/SideQuest-Guild/sidequest-oneforall-ext
+## Notes: What enchants and Bind on Equip upgrades cost, in OneForAll's Gear Planner.
+## Author: SideQuest
+## Version: @project-version@
+## X-Curse-Project-ID: 1892640
+## Dependencies: OneForAll
+## OptionalDeps: Auctionator, TradeSkillMaster, SideQuestPlane
+## Category: OneForAll
+## Group: OneForAll
+
+Costs.lua

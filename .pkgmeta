@@ -2,6 +2,7 @@ package-as: SideQuestRuns
 
 move-folders:
   SideQuestRuns/SideQuestClasses: SideQuestClasses
+  SideQuestRuns/SideQuestCosts: SideQuestCosts
   SideQuestRuns/SideQuestRuns: SideQuestRuns
 
 manual-changelog:

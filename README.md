@@ -2,11 +2,12 @@
 
 [CurseForge](https://www.curseforge.com/projects/1892640) · [Download the latest ZIP](https://github.com/SideQuest-Guild/sidequest-oneforall-ext/releases/latest) · [Features and commands](curseforge/description.md)
 
-Install OneForAll separately for the gear lists and Plugins tab. Extract `SideQuestClasses` and `SideQuestRuns` directly into `_forever_/Interface/AddOns/` and restart WoW. If you used the earlier SideQuest plugins, replace those folders and keep your `WTF` folder. Run Stats uses the same per-character history.
+Install OneForAll separately for the gear lists and Plugins tab. Extract `SideQuestClasses`, `SideQuestCosts` and `SideQuestRuns` directly into `_forever_/Interface/AddOns/` and restart WoW. If you used the earlier SideQuest plugins, replace those folders and keep your `WTF` folder. Run Stats uses the same per-character history.
 
 - `/sqloot brd` shows loot for Blackrock Depths. Pick another class with `/sqclasses mage`.
 - `/sqruns` opens this character's run history, even without OneForAll. Run Stats needs an installed run logger such as OneForAll or ForeverDungeonJournal to import visits.
 - `/sqruns charts jumps` compares Scholomance jump runs.
+- Upgrade Costs adds prices to OneForAll's Gear Planner. An addon with prices of its own can supply them with `SideQuestCosts.SetSource`; see the end of `SideQuestCosts/Costs.lua`.
 
 ## Development
 
