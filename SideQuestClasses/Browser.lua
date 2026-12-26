@@ -197,6 +197,22 @@ local function create(panel)
         refresh()
     end)
     local journal = action("Open journal", 692, -67, 112, function() api.OpenDungeon(dungeon.name) end)
+    local alerts
+    if ns.SetAlerts then
+        alerts = action("", 634, -506, 170, function() ns.SetAlerts(not ns.AlertsOn()) end)
+        function ns.AlertsChanged()
+            alerts.label:SetText("BiS drop alerts: " .. (ns.AlertsOn() and "On" or "Off"))
+            selectButton(alerts, ns.AlertsOn())
+        end
+        alerts:SetScript("OnEnter", function()
+            GameTooltip:SetOwner(alerts, "ANCHOR_TOP")
+            GameTooltip:AddLine("A big warning and sound when the top pre-raid item for your spec drops and you don't have it.",
+                1, 1, 1, true)
+            GameTooltip:AddLine("Only you see and hear it. /sqbis test plays one.", 0.62, 0.62, 0.66, true)
+            GameTooltip:Show()
+        end)
+        alerts:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
     local title = text(panel, "", 298, -74, "GameFontNormal")
     local heading = text(panel, "", 522, -74, "GameFontNormal")
     local hint = text(panel, "", 10, -513, "GameFontHighlightSmall")
@@ -311,6 +327,11 @@ local function create(panel)
         picker.label:SetText(picking and "Cancel" or ("Dungeon: " .. (dungeon and dungeon.name or "All sources")))
         selectButton(picker, true)
         journal:SetShown(not not filtered)
+        if alerts then
+            -- The dungeon view needs that corner for its page buttons.
+            alerts:SetShown(not dungeon and not picking)
+            ns.AlertsChanged()
+        end
         heading:SetShown(not dungeon and not picking)
         empty:Hide()
         hint:Show()

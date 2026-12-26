@@ -10,9 +10,11 @@
 ## X-Curse-Project-ID: 1892640
 ## Dependencies: OneForAll
 ## OptionalDeps: SideQuestPlane
+## SavedVariables: SideQuestClassesDB
 ## Category: OneForAll
 ## Group: OneForAll
 
 Loot.lua
 Sources.lua
+Alerts.lua
 Browser.lua
