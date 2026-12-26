@@ -8,6 +8,8 @@ Open **OneForAll > Plugins** in World of Warcraft: Forever to find **Class Brows
 
 Pick a class, spec and tier to browse OneForAll's ranked gear by slot. Choose a dungeon or raid to see just its drops. The ranks still tell you how each item compares across all sources.
 
+Every item shows where it comes from: the boss, quest, vendor, reputation or recipe. Click the source to go there. Quests and vendors open in Questie if you have it, or on the map. Bosses and recipes open in OneForAll. Hover over it for the quest giver and coordinates.
+
 **My gear** marks items you own or have equipped. When OneForAll can compare the selected spec against your worn gear, you'll also see upgrades outside the ranked list. Shift-click an item to link it in chat. Browsing leaves your Planner and wishlist alone.
 
 ## Upgrade Costs

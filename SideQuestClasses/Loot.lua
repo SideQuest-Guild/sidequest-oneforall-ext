@@ -67,7 +67,7 @@ function ns.Targets(dungeon, slots, list, class, spec, mine)
             if not row or rank < row.rank then byID[id] = { id = id, slot = slot[2], rank = rank } end
         end
     end
-    local function add(items, source)
+    local function add(items, source, from)
         for _, item in ipairs(items or {}) do
             local id = item.id
             if id then
@@ -97,7 +97,7 @@ function ns.Targets(dungeon, slots, list, class, spec, mine)
                     if row or up then
                         row = row or { id = id, slot = slot }
                         row.name, row.quality = item.name, item.quality
-                        row.source, row.sources = source, { [source] = true }
+                        row.source, row.sources, row.from = source, { [source] = true }, from
                         row.owned = mine and (worn[id] or C_Item.GetItemCount(id, true) > 0) or false
                         row.upgrade, row.gain = up, up and pct or 0
                         if worn[id] then row.status = "Equipped"
@@ -113,14 +113,14 @@ function ns.Targets(dungeon, slots, list, class, spec, mine)
         end
     end
     for _, boss in ipairs(dungeon.bosses or {}) do
-        if not boss.factionOnly or boss.factionOnly == faction then add(boss.loot, boss.name) end
+        if not boss.factionOnly or boss.factionOnly == faction then add(boss.loot, boss.name, { boss = boss.name }) end
     end
-    add(dungeon.trashLoot, "Trash")
+    add(dungeon.trashLoot, "Trash", { boss = "trash mobs" })
     for _, q in ipairs(dungeon.quests or {}) do
         if eligible(q, class, faction, mine) then
-            local source = "Quest: " .. q.name
-            add(q.rewards, source)
-            add(q.alsoRewards, source)
+            local source, from = "Quest: " .. q.name, { quest = q.id, name = q.name }
+            add(q.rewards, source, from)
+            add(q.alsoRewards, source, from)
         end
     end
     table.sort(rows, priority)

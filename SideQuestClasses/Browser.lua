@@ -68,24 +68,72 @@ local function create(panel)
         else b.label:SetTextColor(0.94, 0.92, 0.87) end
     end
 
+    local function sourceLines(s)
+        GameTooltip:AddLine(s.text, 1, 0.82, 0.2, true)
+        if s.place then GameTooltip:AddLine(s.place, 1, 1, 1, true) end
+        if s.note then GameTooltip:AddLine(s.note, 1, 0.4, 0.4, true) end
+    end
+
     local function tooltip(b)
         GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink("item:" .. b.id)
-        if b.drop then GameTooltip:AddLine(b.drop.source, 1, 0.82, 0.2, true) end
+        if b.drop then GameTooltip:AddLine(b.drop.source, 1, 0.82, 0.2, true)
+        elseif b.source and b.source.from then sourceLines(b.source.from) end
         GameTooltip:Show()
     end
 
-    local function itemRow(x, y, width, label, inset)
-        local b = button(x, y, width, 24)
-        b.label = text(b, label, 6, -5, "GameFontHighlightSmall")
+    local function itemRow(x, y, width, label, inset, height)
+        local b = button(x, y, width, height or 24)
+        b.label = text(b, label, 6, height and -10 or -5, "GameFontHighlightSmall")
         b.icon = b:CreateTexture(nil, "ARTWORK")
         b.icon:SetPoint("LEFT", inset, 0)
         b.icon:SetSize(20, 20)
-        b.name = text(b, "", inset + 26, -5)
+        b.name = text(b, "", inset + 26, height and -3 or -5)
         b.name:SetWidth(width - inset - 32)
         b:SetScript("OnEnter", tooltip)
         b:SetScript("OnLeave", function() GameTooltip:Hide() end)
         return b
+    end
+
+    -- Where the item comes from, on the row: a link when a click can open the quest, boss, recipe or map.
+    local function paintSource(b, hover)
+        local r, g, blue = 0.62, 0.62, 0.66
+        if hover then r, g, blue = 1, 1, 1
+        elseif b.go then
+            r, g, blue = 1, 0.82, 0.2
+            if plane then r, g, blue = plane.Color("accentText") end
+        end
+        b.text:SetTextColor(r, g, blue)
+    end
+    local function sourceLink(row, x, y, width)
+        local b = CreateFrame("Button", nil, row)
+        b:SetPoint("TOPLEFT", x, y)
+        b:SetSize(width, 15)
+        b.text = text(b, "", 0, -1, "GameFontHighlightSmall")
+        b.text:SetWidth(width)
+        b:SetScript("OnClick", function()
+            if IsModifiedClick() or not b.go then row:Click() else b.go() end
+        end)
+        b:SetScript("OnEnter", function()
+            GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
+            sourceLines(b.from)
+            if b.go then
+                paintSource(b, true)
+                GameTooltip:AddLine(b.hint, 0.4, 1, 0.4)
+            end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() paintSource(b); GameTooltip:Hide() end)
+        row.source = b
+    end
+    local function setSource(row, source, label)
+        local b = row.source
+        b.from, b.go, b.hint = source, nil, nil
+        b:SetShown(source ~= nil)
+        if not source then return end
+        b.go, b.hint = ns.SourceAction(source)
+        b.text:SetText(label or source.text)
+        paintSource(b)
     end
 
     local function paintItem(b)
@@ -150,7 +198,7 @@ local function create(panel)
     end)
     local journal = action("Open journal", 692, -67, 112, function() api.OpenDungeon(dungeon.name) end)
     local title = text(panel, "", 298, -74, "GameFontNormal")
-    local heading = text(panel, "", 552, -74, "GameFontNormal")
+    local heading = text(panel, "", 522, -74, "GameFontNormal")
     local hint = text(panel, "", 10, -513, "GameFontHighlightSmall")
     local empty = text(panel, "", 10, -130)
     local function choose(b)
@@ -188,16 +236,23 @@ local function create(panel)
         for i, b in ipairs(best) do selectButton(b, slot == i) end
         for i = 1, math.max(#ranked, ids and #ids or 0) do
             if not ranked[i] then
-                local b = itemRow(422, -96 - (i - 1) * 24, 382, i == 1 and "BiS" or tostring(i), 36)
+                -- Two lines each: OneForAll ranks up to 12 items per slot, which just fits.
+                local b = itemRow(500, -96 - (i - 1) * 34, 304, i == 1 and "BiS" or tostring(i), 36, 33)
+                sourceLink(b, 62, -17, 238)
                 b:SetScript("OnClick", clickItem)
                 ranked[i] = b
             end
-            setItem(ranked[i], ids and ids[i])
+            local id = ids and ids[i]
+            setItem(ranked[i], id)
+            local s = id and ns.Source(id)
+            setSource(ranked[i], s, s and s.zone and (s.text .. " - " .. s.zone))
         end
     end
 
     for i, entry in ipairs(slots) do
-        local b = itemRow(4, -96 - (i - 1) * 24, 404, entry[2], 78)
+        local b = itemRow(4, -96 - (i - 1) * 24, 484, entry[2], 78)
+        b.name:SetWidth(190)
+        sourceLink(b, 300, -5, 180)
         b.slot = i
         b:SetScript("OnClick", clickItem)
         best[i] = b
@@ -222,8 +277,7 @@ local function create(panel)
                 if not b then
                     b = itemRow(4, -118 - (i - 1) * 24, 800, "", 60)
                     b.name:SetWidth(268)
-                    b.where = text(b, "", 450, -5, "GameFontHighlightSmall")
-                    b.where:SetWidth(254)
+                    sourceLink(b, 450, -5, 254)
                     b.place = text(b, "", 362, -5, "GameFontHighlightSmall")
                     b.place:SetWidth(84)
                     b.status = text(b, "", 712, -5, "GameFontHighlightSmall")
@@ -233,7 +287,9 @@ local function create(panel)
                 b.drop = row
                 b.label:SetText(row.rank == 1 and "BiS" or (row.rank and ("#" .. row.rank) or "—"))
                 b.place:SetText(row.slot)
-                b.where:SetText(row.source)
+                local from = row.from
+                setSource(b, from.name and ns.QuestSource(from.quest, from.name, dungeon)
+                    or ns.DropSource(dungeon, from.boss, row.source), row.source)
                 b.status:SetText(row.status or "")
                 selectButton(b, row.rank == 1 and not row.owned)
                 b:SetAlpha(row.owned and 0.65 or 1)
@@ -297,12 +353,14 @@ local function create(panel)
         for i, entry in ipairs(slots) do
             local ids = list[entry[1]]
             if ids and ids[1] and not first then first = i end
-            setItem(best[i], ids and ids[1])
+            local id = ids and ids[1]
+            setItem(best[i], id)
+            setSource(best[i], id and ns.Source(id))
         end
         if not best[slot].id then slot = first or 1 end
         title:SetText((mine and UnitName("player") or class:sub(1, 1) .. class:sub(2):lower()) .. "  /  Best in slot")
         empty:SetText("No gear list for this selection. Try another spec or tier.")
-        hint:SetText("Click a slot for alternatives. Shift-click an item to link it in chat.")
+        hint:SetText("Click a slot for alternatives, or a source to go there. Shift-click an item to link it in chat.")
         empty:SetShown(not first)
         hint:SetShown(first ~= nil)
         showSlot()
@@ -348,7 +406,7 @@ local function create(panel)
     if plane then plane.OnThemeChanged(refresh) end
     panel:SetScript("OnShow", function()
         wipe(failed)
-        if mine and dungeon then refresh() end
+        if not picking and (mine or not dungeon) then refresh() end
     end)
     selectClass(mine and "mine" or class)
 end
